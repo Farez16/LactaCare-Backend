@@ -92,10 +92,10 @@ Al publicarlo revisé el código y lo dejé ejecutable en local:
 - **Compilación:** `UserInfoResponse` tenía el constructor duplicado (Lombok y uno escrito a mano) y Maven no compilaba.
 - **Entorno local:** `docker-compose.yml` con MySQL y un script de datos ficticios para los tres roles.
 - **API protegida (corregido):** la API estaba abierta: `anyRequest().permitAll()`, y el filtro JWT corría fuera de la cadena de Spring Security, así que el listado de pacientes o el de empleados respondían sin token. Ahora el JWT es obligatorio en todo, salvo login, registro, recuperación de contraseña y las validaciones del formulario de registro, y hay permisos por rol (paciente, médico y administrador). Sin token se responde 401 y con un rol sin permiso, 403. Lo probé con los tres roles desde la app.
+- **Cada paciente solo ve sus datos (corregido):** con sesión, una paciente podía pedir el inventario, el perfil o las reservas de otra cambiando el id en la ruta. Ahora el backend compara el id del token con el de la ruta, la reserva o el contenedor, y responde 403 si no coinciden. Los listados generales de reservas pasaron a ser solo del personal.
 
 Pendiente, en orden de importancia:
 
-- **Datos por dueño:** con sesión, una paciente todavía puede pedir el inventario o el perfil de otra si conoce su id. Hay que comparar el id del token con el de la ruta.
 - **Estados consistentes:** la web crea reservas `PENDIENTE` y la app usa `EN RESERVA`. Conviene acordar un solo estado con un enum compartido.
 - **Errores al convertir a JSON:** algunos endpoints (`/api/movil/reservas` y `/api/contenedores-leche`, entre otros) devuelven entidades con relaciones perezosas y fallan con 500. Hay que devolver DTOs.
 - **Pruebas:** solo existe la prueba que carga el contexto de Spring.
