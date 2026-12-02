@@ -1,0 +1,22 @@
+# Base de datos MySQL para desarrollo local (credenciales ficticias, solo para tu equipo).
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: lactacare-mysql
+    environment:
+      MYSQL_DATABASE: lactacare
+      MYSQL_USER: lactacare
+      MYSQL_PASSWORD: cambiar-esta-clave
+      MYSQL_ROOT_PASSWORD: cambiar-esta-clave-root
+      TZ: America/Guayaquil
+    ports:
+      - "3306:3306"
+    volumes:
+      - lactacare-mysql:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      interval: 5s
+      retries: 20
+
+volumes:
+  lactacare-mysql:
