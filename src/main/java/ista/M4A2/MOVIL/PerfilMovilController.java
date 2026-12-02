@@ -15,12 +15,17 @@ import ista.M4A2.models.services.serv.IPersonaPacienteService;
 @CrossOrigin(origins = "*")
 public class PerfilMovilController {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ista.M4A2.config.AccesoPaciente accesoPaciente;
+
+
     @Autowired
     private IPersonaPacienteService pacienteService;
 
     // GET: Obtener perfil completo del paciente
     @GetMapping("/paciente/{id}")
     public ResponseEntity<PacientePerfilDTO> obtenerPerfil(@PathVariable Long id) {
+        accesoPaciente.verificar(id);
         PersonaPaciente paciente = pacienteService.findById(id);
 
         if (paciente == null) {
@@ -47,6 +52,7 @@ public class PerfilMovilController {
     public ResponseEntity<?> actualizarPerfil(
             @PathVariable Long id,
             @RequestBody ActualizarPerfilRequest request) {
+        accesoPaciente.verificar(id);
         PersonaPaciente paciente = pacienteService.findById(id);
 
         if (paciente == null) {

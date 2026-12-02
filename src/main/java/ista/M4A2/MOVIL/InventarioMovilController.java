@@ -42,6 +42,10 @@ import ista.M4A2.models.services.serv.IReservaService;
 @CrossOrigin(origins = "*")
 public class InventarioMovilController {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ista.M4A2.config.AccesoPaciente accesoPaciente;
+
+
     @Autowired
     private IReservaService reservaService;
 
@@ -75,6 +79,7 @@ public class InventarioMovilController {
     @GetMapping("/inventario/paciente/{idPaciente}")
     @org.springframework.transaction.annotation.Transactional(readOnly = true)
     public ResponseEntity<List<ContenedorLecheDTO>> obtenerInventarioPaciente(@PathVariable Long idPaciente) {
+        accesoPaciente.verificar(idPaciente);
         try {
             // 1. Buscar todas las reservas del paciente
             List<Reserva> reservas = reservaService.findAll()
@@ -172,6 +177,7 @@ public class InventarioMovilController {
      */
     @PatchMapping("/inventario/contenedor/{idContenedor}/solicitar-retiro")
     public ResponseEntity<?> solicitarRetiro(@PathVariable Long idContenedor) {
+        accesoPaciente.verificarContenedor(idContenedor);
 
         try {
             // 1. Buscar el contenedor

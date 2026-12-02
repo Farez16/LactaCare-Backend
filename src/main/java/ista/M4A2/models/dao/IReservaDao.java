@@ -20,4 +20,8 @@ public interface IReservaDao extends JpaRepository<Reserva, Long> {
     
     @Query("SELECT r FROM Reserva r WHERE r.salaLactancia.idLactario = :idSala AND r.fecha = :fecha")
     List<Reserva> findBySalaLactanciaIdAndFecha(@Param("idSala") Long idSala, @Param("fecha") LocalDate fecha);
+
+    /** Id de la paciente dueña de la reserva. */
+    @Query("SELECT r.personaPaciente.id FROM Reserva r WHERE r.id = :id")
+    Long findIdPacienteByReserva(@Param("id") Long idReserva);
 }

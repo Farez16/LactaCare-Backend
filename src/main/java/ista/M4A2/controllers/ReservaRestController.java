@@ -21,6 +21,10 @@ import ista.M4A2.models.services.serv.IReservaService;
 @CrossOrigin(origins = "*")
 public class ReservaRestController {
 
+    @org.springframework.beans.factory.annotation.Autowired
+    private ista.M4A2.config.AccesoPaciente accesoPaciente;
+
+
 	@Autowired
 	private IReservaService reservaService;
 
@@ -43,6 +47,7 @@ public class ReservaRestController {
 	// 3. CREAR RESERVA
 	@PostMapping
 	public ResponseEntity<?> save(@RequestBody Reserva reserva) {
+		accesoPaciente.verificar(reserva.getPersonaPaciente() != null ? reserva.getPersonaPaciente().getId() : null);
 		try {
 			Reserva nuevaReserva = reservaService.save(reserva);
 			return ResponseEntity.status(HttpStatus.CREATED).body(nuevaReserva);
@@ -94,6 +99,7 @@ public class ReservaRestController {
 	// 5.1 CANCELAR RESERVA (Solo actualiza estado)
 	@PatchMapping("/{id}/cancelar")
 	public ResponseEntity<?> cancelarReserva(@PathVariable("id") Long id) {
+		accesoPaciente.verificarReserva(id);
 		Reserva reserva = reservaService.findById(id);
 
 		if (reserva == null) {
@@ -119,6 +125,7 @@ public class ReservaRestController {
 	// --- 6. PACIENTE: Ver SOLO mis reservas (AHORA USANDO DTO) ---
 	@GetMapping("/paciente/{idPaciente}")
 	public ResponseEntity<List<ReservaDTO>> obtenerPorPaciente(@PathVariable("idPaciente") Long idPaciente) {
+		accesoPaciente.verificar(idPaciente);
 		// CAMBIO CLAVE: Llamamos al método que ya devuelve los datos listos y
 		// "desconectados" de la BD
 		return ResponseEntity.ok(reservaService.buscarReservasPorPacienteDTO(idPaciente));

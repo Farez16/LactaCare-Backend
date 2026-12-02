@@ -78,8 +78,17 @@ public class SecurityConfig {
                                  "/api/sistema-alertas/**", "/api/pacientes/**", "/api/empleados/**")
                     .hasAnyRole(MEDICO, ADMIN)
 
+                // --- Reservas: la paciente solo crea, cancela y consulta las suyas (AccesoPaciente
+                //     comprueba que sean de ella); los listados generales son del personal ---
+                .requestMatchers(HttpMethod.GET, "/api/reservas/paciente/**", "/api/reservas/disponibilidad/**").authenticated()
+                .requestMatchers(HttpMethod.POST, "/api/reservas").authenticated()
+                .requestMatchers(HttpMethod.PATCH, "/api/reservas/*/cancelar").authenticated()
+                .requestMatchers("/api/reservas/**", "/api/movil/reservas/**",
+                                 "/api/lactantes/**", "/api/contactos-emergencia/**").hasAnyRole(MEDICO, ADMIN)
+
                 // --- Cualquier usuario con sesión (paciente incluida) ---
-                // reservas, inventario, perfil, cubículos móviles, bebé, contactos, chat y /api/user
+                // Inventario y perfil de paciente: AccesoPaciente limita a la paciente a sus propios datos
+                // también cubículos móviles, chat y /api/user
                 .anyRequest().authenticated()
             )
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);
