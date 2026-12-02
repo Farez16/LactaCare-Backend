@@ -89,7 +89,7 @@ No necesitan MySQL ni `application.properties`: usan una base H2 en memoria y el
 
 Fui Scrum Master del equipo móvil y desarrollador de la app. En el backend me encargué de:
 
-- **Integración con la app móvil:** el paquete `MOVIL/`, con los controladores, DTOs y endpoints que la app necesitaba y faltaban (agenda y estadísticas del médico, registro de una atención completa con sus contenedores, inventario, solicitudes de retiro, cubículos, reservas y perfil), y la tarea programada que marca los contenedores caducados.
+- **Integración con la app móvil:** contribuí con DTOs y endpoints de la capa `MOVIL/` para integrar el backend con la app (agenda y estadísticas del médico, registro de una atención completa con sus contenedores, inventario, solicitudes de retiro, cubículos, reservas y perfil).
 - **Asistente con IA:** el chatbot con la API de Gemini (`GeminiService`), que arma el contexto con el texto de los PDF que carga el administrador (extraído con PDFBox) y con los lactarios registrados, y calcula la sala más cercana a partir de la ubicación.
 
 ## Estado
