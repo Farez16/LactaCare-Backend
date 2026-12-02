@@ -91,10 +91,12 @@ Al publicarlo revisé el código y lo dejé ejecutable en local:
 - **Secretos:** una clave de Gemini estaba escrita en el código en los commits antiguos. Se eliminó de todo el historial y la auditoría con gitleaks queda limpia. Las claves reales viven solo en `application.properties`, que no se versiona; `application-example.properties` tiene valores ficticios.
 - **Compilación:** `UserInfoResponse` tenía el constructor duplicado (Lombok y uno escrito a mano) y Maven no compilaba.
 - **Entorno local:** `docker-compose.yml` con MySQL y un script de datos ficticios para los tres roles.
+- **API protegida (corregido):** la API estaba abierta: `anyRequest().permitAll()`, y el filtro JWT corría fuera de la cadena de Spring Security, así que el listado de pacientes o el de empleados respondían sin token. Ahora el JWT es obligatorio en todo, salvo login, registro, recuperación de contraseña y las validaciones del formulario de registro, y hay permisos por rol (paciente, médico y administrador). Sin token se responde 401 y con un rol sin permiso, 403. Lo probé con los tres roles desde la app.
 
 Pendiente, en orden de importancia:
 
-- **Seguridad de la API:** `SecurityConfig` permite todas las rutas (`anyRequest().permitAll()`) y solo 4 endpoints validan el rol con `@PreAuthorize`. Por ejemplo, el listado de pacientes y el de empleados responden sin token. Hay que exigir JWT y roles por ruta.
-- **Estados consistentes:** la web crea reservas `PENDIENTE` y la app usa `EN RESERVA`; los lactarios se guardan como `ACTIVO` y la app compara con `Activo`. Conviene usar enums compartidos.
+- **Datos por dueño:** con sesión, una paciente todavía puede pedir el inventario o el perfil de otra si conoce su id. Hay que comparar el id del token con el de la ruta.
+- **Estados consistentes:** la web crea reservas `PENDIENTE` y la app usa `EN RESERVA`. Conviene acordar un solo estado con un enum compartido.
+- **Errores al convertir a JSON:** algunos endpoints (`/api/movil/reservas` y `/api/contenedores-leche`, entre otros) devuelven entidades con relaciones perezosas y fallan con 500. Hay que devolver DTOs.
 - **Pruebas:** solo existe la prueba que carga el contexto de Spring.
-- **Configuración:** quitar el logging en `DEBUG`, el `ddl-auto=update` y un endpoint de prueba (`/api/movil/doctor/test/ejecutar-caducidad`) antes de cualquier despliegue.
+- **Configuración:** quitar el logging en `DEBUG`, el `ddl-auto=update` y los endpoints de depuración antes de cualquier despliegue. Hoy esos endpoints solo los puede usar el administrador.
