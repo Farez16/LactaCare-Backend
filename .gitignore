@@ -10,3 +10,6 @@
 .env
 application.properties
 application.yml
+
+# Notas locales
+ANALISIS.md
