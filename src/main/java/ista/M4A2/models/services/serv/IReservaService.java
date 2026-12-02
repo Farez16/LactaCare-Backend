@@ -3,7 +3,8 @@ package ista.M4A2.models.services.serv;
 import java.time.LocalDate;
 import java.util.List;
 
-import ista.M4A2.dto.ReservaDTO; // <--- Importar DTO
+import ista.M4A2.models.dto.BloqueHorarioDTO;
+import ista.M4A2.models.dto.ReservaDTO;
 import ista.M4A2.models.entity.Reserva;
 
 public interface IReservaService {
@@ -22,4 +23,7 @@ public interface IReservaService {
 
     // --- AGREGA ESTE NUEVO ---
 	public List<ReservaDTO> buscarReservasPorPacienteDTO(Long idPaciente);
+
+	// Método para obtener horarios disponibles
+	public List<BloqueHorarioDTO> obtenerHorariosDisponibles(Long idSala, LocalDate fecha);
 }

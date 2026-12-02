@@ -27,29 +27,30 @@ public class Atencion implements java.io.Serializable {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
-	
+
 	@Column(name = "fecha")
 	private LocalDate fecha;
-	
+
 	@Column(name = "hora")
 	private LocalTime hora;
-	
-	//Union con la entidad Reserva, una atencion viene de una reserva
-	@OneToOne(cascade = CascadeType.ALL)
+
+	// Union con la entidad Reserva, una atencion viene de una reserva
+	@OneToOne(cascade = { CascadeType.MERGE, CascadeType.REFRESH })
 	@JoinColumn(name = "id_reserva", referencedColumnName = "id")
 	@JsonIgnoreProperties("atencion")
 	private Reserva reserva;
-	
-	//Union con la entidad ContenedorLeche, una atencion puede tener varios contenedores de leche
+
+	// Union con la entidad ContenedorLeche, una atencion puede tener varios
+	// contenedores de leche
 	@OneToMany(mappedBy = "atencion")
 	@JsonIgnoreProperties("atencion")
 	private List<ContenedorLeche> contenedoresLeche;
-	
+
 	@ManyToOne(fetch = FetchType.LAZY)
 	@JoinColumn(name = "id_persona_empleado", referencedColumnName = "Id_PerEmpleado")
-	@JsonIgnoreProperties({"atenciones", "horarios", "rol"})
+	@JsonIgnoreProperties({ "atenciones", "horarios", "rol" })
 	private PersonaEmpleado empleado;
-	
+
 	// Getters and Setters
 	public Long getId() {
 		return id;
@@ -66,11 +67,11 @@ public class Atencion implements java.io.Serializable {
 	public void setFecha(LocalDate fecha) {
 		this.fecha = fecha;
 	}
-	
+
 	public void setHora(LocalTime hora) {
 		this.hora = hora;
 	}
-	
+
 	public LocalTime getHora() {
 		return hora;
 	}
@@ -89,6 +90,14 @@ public class Atencion implements java.io.Serializable {
 
 	public void setContenedoresLeche(List<ContenedorLeche> contenedoresLeche) {
 		this.contenedoresLeche = contenedoresLeche;
+	}
+
+	public PersonaEmpleado getEmpleado() {
+		return empleado;
+	}
+
+	public void setEmpleado(PersonaEmpleado empleado) {
+		this.empleado = empleado;
 	}
 
 }

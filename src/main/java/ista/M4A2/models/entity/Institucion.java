@@ -3,6 +3,8 @@ package ista.M4A2.models.entity;
 import java.io.Serializable;
 import java.util.List;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -26,11 +28,10 @@ public class Institucion implements Serializable {
     @Column(name = "Nombre_Institucion")
     private String nombreInstitucion; // VARCHAR
 
-    @Lob 
     @Column(name = "Logo_Institucion")
-    private byte[] logoInstitucion; // LONGBOB (mapeado a byte[])
-
-    // Uno a Muchos con sala_lactancua (fk_Lactario_Id_Institucion_Institucion)
+    private String  logoInstitucion; // 
+    
+    @JsonIgnore
     @OneToMany(mappedBy = "institucion")
     private List<Sala_Lactancia> salas_lactancia;
 
@@ -50,11 +51,11 @@ public class Institucion implements Serializable {
 		this.nombreInstitucion = nombreInstitucion;
 	}
 
-	public byte[] getLogoInstitucion() {
+	public String getLogoInstitucion() {
 		return logoInstitucion;
 	}
 
-	public void setLogoInstitucion(byte[] logoInstitucion) {
+	public void setLogoInstitucion(String logoInstitucion) {
 		this.logoInstitucion = logoInstitucion;
 	}
 

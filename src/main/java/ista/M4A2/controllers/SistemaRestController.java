@@ -29,7 +29,7 @@ public class SistemaRestController {
     }
     
     @GetMapping("/{id}")
-    public ResponseEntity<Sistema> obtenerPorId(@PathVariable Integer id) {
+    public ResponseEntity<Sistema> obtenerPorId(@PathVariable("id") Integer id) {
         try {
             Sistema sistema = sistemaService.obtenerPorId(id);
             return ResponseEntity.ok(sistema);
@@ -51,7 +51,7 @@ public class SistemaRestController {
     }
     
     @PutMapping("/{id}")
-    public ResponseEntity<Sistema> actualizar(@PathVariable Integer id, @RequestBody Sistema sistema) {
+    public ResponseEntity<Sistema> actualizar(@PathVariable("id") Integer id, @RequestBody Sistema sistema) {
         try {
             Sistema sistemaActualizado = sistemaService.actualizar(id, sistema);
             return ResponseEntity.ok(sistemaActualizado);
@@ -63,7 +63,7 @@ public class SistemaRestController {
     }
     
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> eliminar(@PathVariable Integer id) {
+    public ResponseEntity<Void> eliminar(@PathVariable("id") Integer id) {
         try {
             sistemaService.eliminar(id);
             return ResponseEntity.noContent().build();

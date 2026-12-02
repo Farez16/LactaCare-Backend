@@ -23,19 +23,28 @@ public class SistemaSugerencias implements Serializable {
     @Column(name = "Link_Imagen")
     private String linkImagen;
     
+    @Column(name = "Tipo_Sugerencia", length = 50)
+    private String tipo_sugerencia;
+    
+    @Column(name = "estado", length = 20)
+    private String estado;
+    
     // Constructores
     public SistemaSugerencias() {
     }
     
-    public SistemaSugerencias(Integer idSugerencias, String tituloSugerencias, 
-                              String detalleSugerencias, String linkImagen) {
-        this.idSugerencias = idSugerencias;
-        this.tituloSugerencias = tituloSugerencias;
-        this.detalleSugerencias = detalleSugerencias;
-        this.linkImagen = linkImagen;
-    }
-    
-    // Getters y Setters
+    public SistemaSugerencias(Integer idSugerencias, String tituloSugerencias, String detalleSugerencias,
+			String linkImagen, String tipo_sugerencia, String estado) {
+		super();
+		this.idSugerencias = idSugerencias;
+		this.tituloSugerencias = tituloSugerencias;
+		this.detalleSugerencias = detalleSugerencias;
+		this.linkImagen = linkImagen;
+		this.tipo_sugerencia = tipo_sugerencia;
+		this.estado = estado;
+	}
+
+	// Getters y Setters
     public Integer getIdSugerencias() {
         return idSugerencias;
     }
@@ -67,4 +76,21 @@ public class SistemaSugerencias implements Serializable {
     public void setLinkImagen(String linkImagen) {
         this.linkImagen = linkImagen;
     }
+
+	public String getTipo_sugerencia() {
+		return tipo_sugerencia;
+	}
+
+	public void setTipo_sugerencia(String tipo_sugerencia) {
+		this.tipo_sugerencia = tipo_sugerencia;
+	}
+
+	public String getEstado() {
+		return estado;
+	}
+
+	public void setEstado(String estado) {
+		this.estado = estado;
+	}
+    
 }

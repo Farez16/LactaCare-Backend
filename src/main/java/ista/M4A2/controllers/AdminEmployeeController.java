@@ -4,6 +4,8 @@ import ista.M4A2.models.entity.PersonaEmpleado;
 import ista.M4A2.models.entity.Roles;
 import ista.M4A2.models.services.serv.PersonaEmpleadoService;
 import ista.M4A2.models.services.serv.RolesService;
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 import jakarta.validation.Valid;
 import ista.M4A2.config.authenticator.JwtTokenProvider;
 import ista.M4A2.config.authenticator.PersonaEmpleadoRepository;
@@ -16,6 +18,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -161,7 +165,7 @@ public class AdminEmployeeController {
     public ResponseEntity<List<UsuarioResponse>> listarAdministradores() {
         try {
             // ID Rol Administrador = 3
-            List<PersonaEmpleado> admins = empleadoService.obtenerPorRol(3);
+            List<PersonaEmpleado> admins = empleadoService.obtenerPorRol(1);
 
             // Convertimos Entidad -> DTO
             List<UsuarioResponse> respuesta = admins.stream()
@@ -216,17 +220,74 @@ public class AdminEmployeeController {
         return sb.toString();
     }
 
-    private void enviarCorreoBienvenida(String email, String nombre, String tempPass, String rol) {
-        SimpleMailMessage msg = new SimpleMailMessage();
-        msg.setTo(email);
-        msg.setSubject("Bienvenido a LactaCare - Credenciales de Acceso");
-        msg.setText("Hola " + nombre + ",\n\n" +
-                "Has sido registrado como " + rol + " en el sistema LactaCare.\n" +
-                "Tu usuario es: " + email + "\n" +
-                "Tu contraseña temporal es: " + tempPass + "\n\n" +
-                "IMPORTANTE: Al iniciar sesión (con Google o Correo) se te pedirá cambiar esta contraseña obligatoriamente.\n\n"
-                +
-                "Saludos,\nEquipo LactaCare");
-        mailSender.send(msg);
+    @Async 
+    public void enviarCorreoBienvenida(String email, String nombre, String tempPass, String rol) {
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            // 'true' para multipart (necesario para HTML), 'UTF-8' para tildes y ñ
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            
+            helper.setTo(email);
+            helper.setSubject("Bienvenido a LactaCare - Credenciales de Acceso");
+
+            // Diseño HTML profesional
+            String htmlContent = """
+                <div style="font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #e0e0e0; border-radius: 8px;">
+                    
+                    <div style="background-color: #007bff; padding: 20px; border-radius: 8px 8px 0 0; text-align: center;">
+                        <h1 style="color: #ffffff; margin: 0; font-size: 24px;">Bienvenido a LactaCare</h1>
+                    </div>
+
+                    <div style="padding: 30px;">
+                        <p style="font-size: 16px; color: #333;">Hola <strong>%s</strong>,</p>
+                        
+                        <p style="font-size: 15px; color: #555; line-height: 1.5;">
+                            Tu cuenta ha sido creada exitosamente con el rol de: 
+                            <span style="background-color: #e9ecef; padding: 2px 6px; border-radius: 4px; color: #495057; font-weight: bold;">%s</span>.
+                        </p>
+
+                        <div style="background-color: #f8f9fa; border-left: 5px solid #007bff; padding: 15px; margin: 25px 0;">
+                            <p style="margin: 5px 0; font-size: 14px; color: #666;">Tu usuario:</p>
+                            <p style="margin: 0 0 15px 0; font-size: 16px; font-weight: bold; color: #333;">%s</p>
+                            
+                            <p style="margin: 5px 0; font-size: 14px; color: #666;">Tu contraseña temporal:</p>
+                            <p style="margin: 0; font-size: 18px; font-weight: bold; color: #d9534f; letter-spacing: 1px; font-family: monospace;">%s</p>
+                        </div>
+
+                        <h3 style="color: #333; font-size: 18px; margin-top: 30px;">¿Cómo ingresar?</h3>
+                        <p style="color: #666; font-size: 14px;">Tienes dos opciones disponibles en la App:</p>
+                        
+                        <table width="100%%" style="margin-top: 15px;">
+                            <tr>
+                                <td width="50%%" style="padding-right: 10px; vertical-align: top;">
+                                    <div style="border: 1px solid #ddd; padding: 15px; border-radius: 6px; height: 100%%;">
+                                        <strong style="color: #4285F4;">Opción 1 (Recomendada)</strong>
+                                        <p style="font-size: 13px; color: #555;">Usa el botón <strong>"Ingresar con Google"</strong>. Es más rápido y no necesitas recordar la contraseña.</p>
+                                    </div>
+                                </td>
+                                <td width="50%%" style="padding-left: 10px; vertical-align: top;">
+                                    <div style="border: 1px solid #ddd; padding: 15px; border-radius: 6px; height: 100%%;">
+                                        <strong style="color: #333;">Opción 2 (Estándar)</strong>
+                                        <p style="font-size: 13px; color: #555;">Ingresa el correo y la contraseña temporal de arriba. El sistema te pedirá cambiarla al entrar.</p>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div style="background-color: #f1f1f1; padding: 15px; text-align: center; border-radius: 0 0 8px 8px; font-size: 12px; color: #888;">
+                        <p style="margin: 0;">Este es un mensaje automático, por favor no responder.</p>
+                        <p style="margin: 5px 0;">&copy; Equipo LactaCare</p>
+                    </div>
+                </div>
+                """.formatted(nombre, rol, email, tempPass);
+
+            helper.setText(htmlContent, true); // true = enviar como HTML
+            mailSender.send(message);
+
+        } catch (MessagingException e) {
+            // En producción, usa un Logger aquí en lugar de printStackTrace
+            e.printStackTrace();
+        }
     }
 }

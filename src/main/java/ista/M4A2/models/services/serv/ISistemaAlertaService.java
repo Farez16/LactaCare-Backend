@@ -10,6 +10,8 @@ public interface ISistemaAlertaService {
 	
 	public List<SistemaAlerta> findByTipoAlerta(String tipoAlerta);
 	
+	public List<String> obtenerNumerosIOTDisponibles();
+	
 	public SistemaAlerta save(SistemaAlerta sistemaAlerta);
 	
 	public SistemaAlerta findById(Long id);

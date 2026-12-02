@@ -39,5 +39,11 @@ public class SistemaAlertaServiceImpl implements ISistemaAlertaService {
 	public void delete(Long id) {
 		sistemaAlertaDao.deleteById(id);
 	}
+	
+	@Override
+    public List<String> obtenerNumerosIOTDisponibles() {
+        // Obtiene todos los números IOT únicos que NO estén asignados a ningún refrigerador
+        return sistemaAlertaDao.findNumerosIOTDisponibles();
+    }
 
 }

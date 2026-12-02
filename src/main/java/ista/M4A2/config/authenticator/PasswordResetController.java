@@ -12,7 +12,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
-
+import ista.M4A2.models.entity.PersonaEmpleado;
 import ista.M4A2.dto.ApiResponse;
 import ista.M4A2.dto.ResetPasswordRequest;
 import ista.M4A2.models.entity.PersonaPaciente;
@@ -33,6 +33,9 @@ public class PasswordResetController {
 	private IPersonaPacienteService personaPacienteService;
 
 	@Autowired
+	private ista.M4A2.models.services.serv.PersonaEmpleadoService personaEmpleadoService;
+
+	@Autowired
 	private JavaMailSender mailSender;
 
 	@Autowired
@@ -48,12 +51,31 @@ public class PasswordResetController {
 			if (!EMAIL_PATTERN.matcher(correo).matches()) {
 				return ResponseEntity.badRequest().body(new ApiResponse(false, "Formato de correo inválido"));
 			}
+
+			// VALIDACIÓN DE ROL CRUZADO: Verificar si el correo pertenece a un empleado
+			try {
+				PersonaEmpleado empleado = personaEmpleadoService.obtenerPorCorreo(correo);
+				if (empleado != null) {
+					// El correo pertenece a un empleado, no a un paciente
+					String rolEmpleado = empleado.getRol() != null
+							? empleado.getRol().getNombreRol().toLowerCase()
+							: "empleado";
+					return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+							new ApiResponse(false,
+									"ROL_MISMATCH: Este correo pertenece a un " + rolEmpleado +
+											". Por favor usa el login de " + rolEmpleado + "."));
+				}
+			} catch (RuntimeException e) {
+				// El correo no es de empleado, continuar con paciente
+			}
+
 			// Buscar paciente por correo
 			PersonaPaciente paciente = personaPacienteService.findByCorreo(correo);
 			if (paciente == null) {
-				// Mensaje específico indicando que el correo no existe
-				return ResponseEntity.badRequest().body(
-						new ApiResponse(false, "Correo de restablecimiento no enviado, el correo no existe."));
+				// Usuario no encontrado
+				return ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+						new ApiResponse(false,
+								"USUARIO_NO_ENCONTRADO: El correo no está registrado. Verifica tu correo o regístrate."));
 			}
 
 			// Validar si es cuenta solo-Google (sin contraseña)
@@ -61,7 +83,7 @@ public class PasswordResetController {
 					&& paciente.getPassword() == null) {
 				return ResponseEntity.badRequest().body(
 						new ApiResponse(false,
-								"Esta cuenta usa Google para iniciar sesión. Por favor use 'Iniciar sesión con Google'."));
+								"GOOGLE_ACCOUNT: Este usuario se registró con Google. Inicie sesión de esa manera."));
 			}
 
 			// Generar código de 6 dígitos

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 import ista.M4A2.dto.ApiResponse;
 import ista.M4A2.dto.ResetPasswordRequest;
 import ista.M4A2.models.entity.PersonaEmpleado;
+import ista.M4A2.models.entity.PersonaPaciente;
 import ista.M4A2.models.services.serv.PersonaEmpleadoService;
 import ista.M4A2.verificaciones.PasswordValidator;
 
@@ -31,6 +32,9 @@ public class PasswordResetEmpleadoController {
 
 	@Autowired
 	private PersonaEmpleadoService personaEmpleadoService;
+
+	@Autowired
+	private ista.M4A2.models.services.serv.IPersonaPacienteService personaPacienteService;
 
 	@Autowired
 	private JavaMailSender mailSender;
@@ -49,14 +53,24 @@ public class PasswordResetEmpleadoController {
 				return ResponseEntity.badRequest().body(new ApiResponse(false, "Formato de correo inválido"));
 			}
 
+			// VALIDACIÓN DE ROL CRUZADO: Verificar si el correo pertenece a un paciente
+			PersonaPaciente paciente = personaPacienteService.findByCorreo(correo);
+			if (paciente != null) {
+				// El correo pertenece a un paciente, no a un empleado
+				return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+						new ApiResponse(false,
+								"ROL_MISMATCH: Este correo pertenece a un paciente. Por favor usa el login de paciente."));
+			}
+
 			// Buscar empleado por correo
 			PersonaEmpleado empleado = null;
 			try {
 				empleado = personaEmpleadoService.obtenerPorCorreo(correo);
 			} catch (RuntimeException e) {
-				// Mensaje específico indicando que el correo no existe
-				return ResponseEntity.badRequest().body(
-						new ApiResponse(false, "Correo de restablecimiento no enviado, el correo no existe."));
+				// Correo no autorizado (no es empleado)
+				return ResponseEntity.status(HttpStatus.FORBIDDEN).body(
+						new ApiResponse(false,
+								"CORREO_NO_AUTORIZADO: Correo no autorizado. Contacta al administrador para obtener acceso."));
 			}
 
 			// Validar si es cuenta solo-Google (sin contraseña)
@@ -64,7 +78,7 @@ public class PasswordResetEmpleadoController {
 					&& empleado.getPassword() == null) {
 				return ResponseEntity.badRequest().body(
 						new ApiResponse(false,
-								"Esta cuenta usa Google para iniciar sesión. Por favor use 'Iniciar sesión con Google'."));
+								"GOOGLE_ACCOUNT: Este usuario se registró con Google. Inicie sesión de esa manera."));
 			}
 
 			// Generar código de 6 dígitos
@@ -160,7 +174,7 @@ public class PasswordResetEmpleadoController {
 			personaEmpleadoService.guardar(empleado);
 
 			return ResponseEntity.ok()
-					.body(new ApiResponse(false, "Contraseña restablecida exitosamente"));
+					.body(new ApiResponse(true, "Contraseña restablecida exitosamente"));
 
 		} catch (Exception e) {
 			e.printStackTrace();
@@ -216,4 +230,62 @@ public class PasswordResetEmpleadoController {
 		}
 	}
 
+	/**
+	 * Endpoint para cambiar contraseña temporal de empleado
+	 * POST /api/auth/empleado/change-temporary-password
+	 * 
+	 * Este endpoint permite a un empleado cambiar su contraseña temporal
+	 * después del primer login. Requiere autenticación vía JWT token.
+	 */
+	@PostMapping("/change-temporary-password")
+	public ResponseEntity<ApiResponse> changeTemporaryPassword(
+			@RequestBody ista.M4A2.dto.ChangeTemporaryPasswordRequest request,
+			@org.springframework.web.bind.annotation.RequestHeader("Authorization") String authHeader) {
+		try {
+			// Extraer token JWT del header Authorization
+			if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+				return ResponseEntity.badRequest()
+						.body(new ApiResponse(false, "Token de autorización inválido"));
+			}
+			String token = authHeader.substring(7); // Remover "Bearer "
+			// Buscar empleado por correo del request
+			PersonaEmpleado empleado = null;
+			try {
+				empleado = personaEmpleadoService.obtenerPorCorreo(request.getCorreo());
+			} catch (RuntimeException e) {
+				return ResponseEntity.badRequest()
+						.body(new ApiResponse(false, "Usuario no encontrado"));
+			}
+			if (empleado == null) {
+				return ResponseEntity.badRequest()
+						.body(new ApiResponse(false, "Usuario no encontrado"));
+			}
+			// Verificar que requiera cambio de contraseña
+			if (empleado.getRequirePasswordChange() == null || !empleado.getRequirePasswordChange()) {
+				return ResponseEntity.badRequest()
+						.body(new ApiResponse(false, "No se requiere cambio de contraseña"));
+			}
+			// Validar contraseña actual
+			if (!passwordEncoder.matches(request.getTemporaryPassword(), empleado.getPassword())) {
+				return ResponseEntity.badRequest()
+						.body(new ApiResponse(false, "Contraseña actual incorrecta"));
+			}
+			// Validar nueva contraseña
+			String validationMsg = PasswordValidator.validatePassword(request.getNewPassword());
+			if (validationMsg != null) {
+				return ResponseEntity.badRequest()
+						.body(new ApiResponse(false, validationMsg));
+			}
+			// Actualizar contraseña y desactivar flag
+			empleado.setPassword(passwordEncoder.encode(request.getNewPassword()));
+			empleado.setRequirePasswordChange(false);
+			personaEmpleadoService.guardar(empleado);
+			return ResponseEntity.ok()
+					.body(new ApiResponse(true, "Contraseña actualizada exitosamente"));
+		} catch (Exception e) {
+			e.printStackTrace();
+			return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+					.body(new ApiResponse(false, "Error al cambiar contraseña: " + e.getMessage()));
+		}
+	}
 }

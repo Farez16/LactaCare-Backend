@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import java.io.Serializable;
 import java.time.LocalTime;
 import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
@@ -31,7 +33,7 @@ public class HorariosEmpleado implements Serializable {
     
     // Relación inversa con empleados
     @OneToMany(mappedBy = "horarioEmpleado", fetch = FetchType.LAZY)
-    @JsonIgnoreProperties("horarioEmpleado")
+    @JsonIgnore
     private List<PersonaEmpleado> empleados;
     
     // Constructores

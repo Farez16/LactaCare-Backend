@@ -3,7 +3,11 @@ package ista.M4A2.models.services.impl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
+import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
+
+import jakarta.mail.MessagingException;
+import jakarta.mail.internet.MimeMessage;
 
 /**
  * Servicio centralizado para envío de correos electrónicos
@@ -114,22 +118,37 @@ public class EmailService {
      * @param expirationMinutes Minutos de expiración del código
      */
     public void sendPasswordResetCode(String to, String code, int expirationMinutes) {
-        SimpleMailMessage message = new SimpleMailMessage();
-        message.setTo(to);
-        message.setSubject("Código de recuperación - LactaCare");
-        message.setText(
-                "Ha solicitado restablecer su contraseña.\\n\\n" +
-                        "Su código de verificación es:\\n\\n" +
-                        "    " + code + "\\n\\n" +
-                        "Este código expirará en " + expirationMinutes + " minutos.\\n\\n" +
-                        "Ingrese este código en la aplicación para continuar con el restablecimiento de su contraseña.\\n\\n"
-                        +
-                        "Si no solicitó este cambio, ignore este correo y su contraseña permanecerá sin cambios.\\n\\n"
-                        +
-                        "Por seguridad, nunca comparta este código con nadie.\\n\\n" +
-                        "Saludos,\\n" +
-                        "Equipo LactaCare");
+        try {
+            MimeMessage message = mailSender.createMimeMessage();
+            // 'true' indica que es multipart (para adjuntos) y codificación UTF-8
+            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            
+            helper.setTo(to);
+            helper.setSubject("Código de recuperación - LactaCare");
+            
+            String htmlContent = """
+                <div style="font-family: Arial, sans-serif; padding: 20px; color: #333;">
+                    <h2 style="color: #2c3e50;">Recuperación de Contraseña</h2>
+                    <p>Ha solicitado restablecer su contraseña para su cuenta en <strong>LactaCare</strong>.</p>
+                    
+                    <div style="background-color: #f4f4f4; padding: 15px; border-radius: 5px; text-align: center; margin: 20px 0;">
+                        <span style="font-size: 24px; font-weight: bold; letter-spacing: 5px; color: #007bff;">%s</span>
+                    </div>
+                    
+                    <p>Este código expirará en <strong>%d minutos</strong>.</p>
+                    <p>Si no solicitó este cambio, ignore este correo. Su cuenta sigue segura.</p>
+                    <br>
+                    <p style="font-size: 12px; color: #777;">Saludos,<br>Equipo LactaCare</p>
+                </div>
+                """.formatted(code, expirationMinutes);
 
-        mailSender.send(message);
+            helper.setText(htmlContent, true); // 'true' habilita HTML
+            mailSender.send(message);
+
+        } catch (MessagingException e) {
+            // Manejo de error si falla la construcción del email
+            e.printStackTrace(); 
+        }
     }
+
 }

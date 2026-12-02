@@ -3,6 +3,8 @@ package ista.M4A2.models.entity;
 import java.io.Serializable;
 import java.util.List;
 import jakarta.persistence.*;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 @Entity
@@ -39,7 +41,7 @@ public class DiasLaborablesEmpleado implements Serializable {
     
     // Relación inversa con empleados
     @OneToMany(mappedBy = "diasLaborablesEmpleado", fetch = FetchType.LAZY)
-    @JsonIgnoreProperties("diasLaborablesEmpleado")
+    @JsonIgnore
     private List<PersonaEmpleado> empleados;
 
     // Getters y Setters

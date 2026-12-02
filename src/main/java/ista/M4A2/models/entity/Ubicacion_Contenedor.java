@@ -90,5 +90,4 @@ public class Ubicacion_Contenedor implements Serializable {
 		this.columnaRefrigerador = columnaRefrigerador;
 	}
 
-    
 }
