@@ -72,6 +72,17 @@ flowchart LR
 
 5. Para la app en el emulador de Android, usa `BACKEND_URL=http://10.0.2.2:8080/`.
 
+## Pruebas
+
+```bash
+mvn test
+```
+
+No necesitan MySQL ni `application.properties`: usan una base H2 en memoria y el perfil `test` (`src/test/resources/application-test.properties`).
+
+- **Seguridad de la API** (`SeguridadApiTest`, MockMvc con la cadena real de Spring Security): sin token o con un token alterado se responde 401; con un rol sin permiso, 403; y una paciente recibe 403 si pide el perfil, el inventario o las reservas de otra.
+- **Servicios:** inicio de sesión y registro (`AuthenticationServiceTest`), choques de horario y bloques disponibles de las reservas (`ReservaServiceImplTest`) y la tarea que marca la leche caducada (`ContenedorScheduledTaskTest`).
+
 ## Mi parte
 
 Fui Scrum Master del equipo móvil y desarrollador de la app. En el backend me encargué de:
@@ -98,5 +109,5 @@ Pendiente, en orden de importancia:
 
 - **Estados consistentes:** la web crea reservas `PENDIENTE` y la app usa `EN RESERVA`. Conviene acordar un solo estado con un enum compartido.
 - **Errores al convertir a JSON:** algunos endpoints (`/api/movil/reservas` y `/api/contenedores-leche`, entre otros) devuelven entidades con relaciones perezosas y fallan con 500. Hay que devolver DTOs.
-- **Pruebas:** solo existe la prueba que carga el contexto de Spring.
+- **Más pruebas:** hoy cubren la seguridad y los servicios principales; faltan los controladores de `MOVIL/` y el chatbot.
 - **Configuración:** quitar el logging en `DEBUG`, el `ddl-auto=update` y los endpoints de depuración antes de cualquier despliegue. Hoy esos endpoints solo los puede usar el administrador.
