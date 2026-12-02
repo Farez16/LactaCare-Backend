@@ -15,7 +15,7 @@ Proyecto académico de la materia **Desarrollo de Aplicaciones Móviles (M4A)** 
 | Asistente con IA | Chat con Gemini que responde con los PDF cargados por el administrador y con la lista de lactarios, incluida la sala más cercana a la ubicación de la usuaria |
 | App móvil (`MOVIL/`) | 14 endpoints `/api/movil/**` pensados para las pantallas de la app: agenda y estadísticas del médico, atención completa, inventario, reservas, cubículos y perfil |
 
-En total son unos 175 endpoints REST sobre 23 entidades JPA. Con el backend corriendo, la documentación está en `http://localhost:8080/swagger-ui/index.html`.
+En total son unos 175 endpoints REST sobre 24 entidades JPA. Con el backend corriendo, la documentación está en `http://localhost:8080/swagger-ui/index.html`.
 
 ## Arquitectura
 
