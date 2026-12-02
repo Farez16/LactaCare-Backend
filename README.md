@@ -1,5 +1,7 @@
 # LactaCare Backend: API REST en Spring Boot para lactarios institucionales
 
+[![Pruebas](https://github.com/Farez16/LactaCare-Backend/actions/workflows/pruebas.yml/badge.svg)](https://github.com/Farez16/LactaCare-Backend/actions/workflows/pruebas.yml)
+
 Backend de **LactaCare**, un sistema para gestionar los lactarios (salas de lactancia) de una institución: reservas de cubículos, registro de la extracción de leche, ubicación de cada contenedor en un refrigerador, retiro, reportes y un asistente con IA. Da servicio a la [app Android](https://github.com/Farez16/Lacta-Care-APP) y al frontend web del proyecto.
 
 Proyecto académico de la materia **Desarrollo de Aplicaciones Móviles (M4A)** del Instituto Superior Tecnológico del Azuay, desarrollado de diciembre de 2025 a enero de 2026 por un equipo de 8 personas: 2 en la app móvil, 3 en el frontend web y 3 en el backend. El backend lo hizo un **equipo de 3 personas**; yo colaboré en la integración con la app móvil y en el asistente con IA. Se publica con permiso del equipo.
@@ -102,6 +104,7 @@ Al publicarlo revisé el código y lo dejé ejecutable en local:
 - **Secretos:** una clave de Gemini estaba escrita en el código en los commits antiguos. Se eliminó de todo el historial y la auditoría con gitleaks queda limpia. Las claves reales viven solo en `application.properties`, que no se versiona; `application-example.properties` tiene valores ficticios.
 - **Compilación:** `UserInfoResponse` tenía el constructor duplicado (Lombok y uno escrito a mano) y Maven no compilaba.
 - **Entorno local:** `docker-compose.yml` con MySQL y un script de datos ficticios para los tres roles.
+- **Pruebas e integración continua:** pruebas de seguridad con MockMvc y de los servicios principales, que GitHub Actions corre en cada push.
 - **API protegida (corregido):** la API estaba abierta: `anyRequest().permitAll()`, y el filtro JWT corría fuera de la cadena de Spring Security, así que el listado de pacientes o el de empleados respondían sin token. Ahora el JWT es obligatorio en todo, salvo login, registro, recuperación de contraseña y las validaciones del formulario de registro, y hay permisos por rol (paciente, médico y administrador). Sin token se responde 401 y con un rol sin permiso, 403. Lo probé con los tres roles desde la app.
 - **Cada paciente solo ve sus datos (corregido):** con sesión, una paciente podía pedir el inventario, el perfil o las reservas de otra cambiando el id en la ruta. Ahora el backend compara el id del token con el de la ruta, la reserva o el contenedor, y responde 403 si no coinciden. Los listados generales de reservas pasaron a ser solo del personal.
 
