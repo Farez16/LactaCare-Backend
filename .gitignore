@@ -13,3 +13,10 @@ application.yml
 
 # Notas locales
 ANALISIS.md
+
+# Archivos de Eclipse/STS y del generador de Spring
+.classpath
+.project
+.factorypath
+.settings/
+HELP.md
